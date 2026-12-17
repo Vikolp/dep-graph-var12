@@ -5,6 +5,7 @@ import sys
 import lzma
 
 from .repository import ubuntu
+from .graph import bfs, local
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -58,8 +59,13 @@ def run(args):
         for key, value in vars(args).items():
             print(f"{key}={value}")
         return
-    graph = ubuntu(args)
-    print(*graph[args.package], sep="\n")
+    graph = local(args) if args.test else ubuntu(args)
+    if args.direct:
+        print("\n".join(graph[args.package]) or "Нет зависимостей")
+        return
+    result = bfs(graph, args.package, args.depth)
+    for name, children in result.items():
+        print(name, "->", ", ".join(children) or "-")
 
 
 def main():
