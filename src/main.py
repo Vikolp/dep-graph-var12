@@ -5,7 +5,7 @@ import sys
 import lzma
 
 from .repository import ubuntu
-from .graph import bfs, local
+from .graph import bfs, local, reverse
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -38,6 +38,7 @@ def options(argv=None):
     parser.add_argument("--config", action="store_true")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--direct", action="store_true")
+    parser.add_argument("--reverse", action="store_true")
     args = parser.parse_args(argv)
     pattern = r"[A-Z]+" if args.test else r"[a-z0-9][a-z0-9+.-]+"
     if not re.fullmatch(pattern, args.package):
@@ -60,6 +61,8 @@ def run(args):
             print(f"{key}={value}")
         return
     graph = local(args) if args.test else ubuntu(args)
+    if args.reverse:
+        graph = reverse(graph)
     if args.direct:
         print("\n".join(graph[args.package]) or "Нет зависимостей")
         return

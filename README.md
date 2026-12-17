@@ -58,3 +58,17 @@ JSON задаёт для каждого имени список зависимо
 
 В первом случае видны B и C, во втором добавляются общий D и лист E.
 В третьем сохраняется цикл A → B → C → A, программа завершает работу.
+
+## Обратные зависимости
+
+--reverse разворачивает все связи перед тем же BFS. Стрелка теперь
+указывает на пакет, использующий текущий. Совместим с --direct.
+
+~~~powershell
+.\run.bat --test --repo examples/graph.json --package D --version 1 --reverse
+.\run.bat --test --repo examples/graph.json --package F --version 1 --reverse
+.\run.bat --test --repo examples/cycle.json --package A --version 1 --reverse --depth 4
+~~~
+
+Для D первый уровень содержит B и C, второй содержит A.
+У F нет связей. Обратный цикл проходит через C и B.

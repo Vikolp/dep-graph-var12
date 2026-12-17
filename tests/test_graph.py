@@ -1,6 +1,6 @@
 import unittest
 
-from src.graph import bfs
+from src.graph import bfs, reverse
 
 
 class GraphTest(unittest.TestCase):
@@ -12,3 +12,8 @@ class GraphTest(unittest.TestCase):
 
     def test_cycle(self):
         self.assertEqual(bfs(self.graph, "A", 500), self.graph)
+
+    def test_reverse(self):
+        parents = reverse(self.graph)
+        self.assertEqual(bfs(parents, "C", 1)["C"], ["A", "B"])
+        self.assertEqual(reverse({"A": []}), {"A": []})

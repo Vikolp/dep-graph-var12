@@ -38,3 +38,12 @@ def bfs(graph, root, depth):
 
     visit([root], depth)
     return result
+
+
+def reverse(graph):
+    """Направить связи от зависимости к использующим её пакетам."""
+    parents = {name: [] for name in graph}
+    for name, children in graph.items():
+        for child in children:
+            parents.setdefault(child, []).append(name)
+    return parents
