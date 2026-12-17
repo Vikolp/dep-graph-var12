@@ -1,6 +1,10 @@
 """Командная строка анализатора."""
 import argparse
 import re
+import sys
+import lzma
+
+from .repository import ubuntu
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -30,6 +34,9 @@ def options(argv=None):
     parser.add_argument("--version", required=True, help="точная версия")
     parser.add_argument("--ascii", action="store_true", help="ASCII-дерево")
     parser.add_argument("--depth", type=int, default=2, help="глубина BFS")
+    parser.add_argument("--config", action="store_true")
+    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--direct", action="store_true")
     args = parser.parse_args(argv)
     pattern = r"[A-Z]+" if args.test else r"[a-z0-9][a-z0-9+.-]+"
     if not re.fullmatch(pattern, args.package):
@@ -45,11 +52,22 @@ def options(argv=None):
     return args
 
 
+def run(args):
+    """Вывести конфигурацию или зависимости."""
+    if args.config:
+        for key, value in vars(args).items():
+            print(f"{key}={value}")
+        return
+    graph = ubuntu(args)
+    print(*graph[args.package], sep="\n")
+
+
 def main():
-    """Вывести конфигурацию."""
-    args = options()
-    for key, value in vars(args).items():
-        print(f"{key}={value}")
+    """Сообщить об ошибках загрузки и формата."""
+    try:
+        run(options())
+    except (OSError, ValueError, KeyError, EOFError, lzma.LZMAError) as exc:
+        sys.exit(f"Ошибка: {exc}")
 
 
 if __name__ == "__main__":
