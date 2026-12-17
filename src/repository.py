@@ -55,6 +55,8 @@ def ubuntu(args):
     data = download(args.repo, args.offline)
     for fields in records(data):
         name = fields["Package"]
+        if not re.fullmatch(r"[a-z0-9][a-z0-9+.-]*", name):
+            raise ValueError("Недопустимое имя пакета в индексе")
         if name == args.package and fields["Version"] != args.version:
             continue
         graph.setdefault(name, dependencies(fields))
